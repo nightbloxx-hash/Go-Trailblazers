@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Classes · Check In, Trailblazers!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#121212;--side:#171717;--card:#242424;--field:#1a1a1a;--line:#333333;
+  --text:#f3f4f6;--mute:#9ca3af;--yellow:#facc15;--green:#4ade80;--orange:#fb923c;--red:#f87171;--ink:#111111;
+  color-scheme:dark;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/20px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:259px minmax(0,1fr);min-height:100vh}
+
+/* sidebar */
+.side{background:var(--side);display:flex;flex-direction:column;padding:22px 0 24px;position:relative}
+.brand{display:flex;align-items:center;gap:14px;padding-left:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--yellow);display:grid;place-items:center;color:var(--ink)}
+.logo svg{width:22px;height:22px;stroke-width:2.5}
+.brand b{display:block;font-weight:600;font-size:16px;line-height:24px}
+.brand small{display:block;font-size:12px;line-height:16px;font-weight:500;color:var(--yellow)}
+.menu-label{margin:24px 0 6px 12px;font-size:12px;line-height:16px;font-weight:500;color:var(--mute)}
+nav{display:flex;flex-direction:column;gap:10px;padding-left:12px}
+nav a{display:flex;align-items:center;gap:20px;width:218px;height:36px;padding:0 10px 0 13px;border-radius:7px;color:var(--mute);font-weight:500;text-decoration:none}
+nav a:hover{color:var(--text)}
+nav a[aria-current]{background:rgba(255,204,0,.32);color:var(--yellow)}
+.user{margin:auto 0 0 24px;width:207px;display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.user b{display:block;font-weight:500}.user small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--text);color:var(--ink);display:grid;place-items:center;font-weight:500;font-size:12px;flex:none}
+
+/* top bar */
+.top{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 25px;gap:16px}
+.crumbs{display:flex;align-items:center;gap:14px;color:var(--mute);white-space:nowrap}
+.crumbs svg{width:16px;height:16px}.crumbs b{color:var(--text);font-weight:500}
+.top-r{display:flex;align-items:center;gap:20px}
+.search{display:flex;align-items:center;gap:10px;width:280px;height:42px;padding:0 14px;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--mute)}
+.search svg{width:18px;height:18px}
+.search input{all:unset;flex:1;min-width:0;color:var(--text)}
+.search input::placeholder{color:var(--mute)}
+.bell{width:40px;height:40px;display:grid;place-items:center;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--mute)}
+
+/* body */
+.body{padding:17px 52px 40px 25px;display:flex;flex-direction:column;gap:28px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-size:32px;line-height:40px;font-weight:700}
+.sub{margin:6px 0 0;color:var(--mute)}
+.actions{display:flex;gap:12px}
+.btn{height:46px;padding:0 20px;border-radius:10px;font-weight:600;border:1px solid var(--line);background:transparent;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.btn:hover{background:var(--field)}
+.btn.p{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.btn.p:hover{background:#fde047}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{display:flex;align-items:center;gap:16px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.stat .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;color:var(--ink);flex:none}
+.stat .ic svg{width:24px;height:24px}
+.stat small{display:block;font-size:12px;line-height:16px;color:var(--mute)}
+.stat strong{display:block;font-size:28px;line-height:36px;font-weight:700}
+
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{height:38px;padding:0 14px;border-radius:10px;background:var(--field);border:1px solid var(--line);color:var(--mute);font-weight:500}
+.chip:hover{color:var(--text)}
+.chip[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.cls{display:flex;flex-direction:column;gap:16px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.cls-h{display:flex;align-items:center;gap:16px}
+.cls-h .ic{width:48px;height:48px;border-radius:12px;background:var(--yellow);color:var(--ink);display:grid;place-items:center;flex:none}
+.cls-h .t{flex:1;min-width:0}
+.cls-h h2{margin:0;font-size:16px;line-height:24px;font-weight:600}
+.cls-h p{margin:2px 0 0;font-size:12px;line-height:16px;color:var(--mute)}
+.next{font-size:12px;line-height:16px;color:var(--mute);white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;background:rgba(74,222,128,.15);color:var(--green);font-size:12px;font-weight:500;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--mute)}
+.meta span{display:inline-flex;align-items:center;gap:8px}.meta svg{width:18px;height:18px}
+.rate{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.rate small{font-size:12px;line-height:16px;font-weight:500;color:var(--mute)}.rate b{font-weight:600}
+.track{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;border-radius:4px;background:var(--yellow)}
+.cls-f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.empty{grid-column:1/-1;padding:56px 24px;text-align:center;background:var(--card);border:1px dashed var(--line);border-radius:16px;color:var(--mute)}
+.empty b{display:block;color:var(--text);font-size:16px;line-height:24px;font-weight:600;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--card);border:1px solid var(--line);padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+html,body{min-width:1440px}
+.app{width:1440px;min-height:1024px}
+.side{height:auto;min-height:1024px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15v3M12 9v9M17 5v13"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="ucheck" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 11l2 2 4-4"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="xc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo"><svg class="i"><use href="#check"/></svg></div><div><b>Check In,</b><small>Trailblazers!</small></div></div>
+    <div class="menu-label">MENU</div>
+    <nav aria-label="Main">
+      <a href="#"><svg class="i"><use href="#grid"/></svg>Dashboard</a>
+      <a href="#" aria-current="page"><svg class="i"><use href="#book"/></svg>Classes</a>
+      <a href="#"><svg class="i"><use href="#cal"/></svg>Attendance</a>
+      <a href="#"><svg class="i"><use href="#users"/></svg>Students</a>
+      <a href="#"><svg class="i"><use href="#chart"/></svg>Reports</a>
+      <a href="#"><svg class="i"><use href="#sliders"/></svg>Settings</a>
+    </nav>
+    <div class="user"><div class="av">RS</div><div><b>Ryan Josh Sabunod</b><small>Teacher</small></div></div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div class="crumbs"><span>Classes</span><svg class="i"><use href="#chev"/></svg><b>All classes</b></div>
+      <div class="top-r">
+        <label class="search"><svg class="i"><use href="#search"/></svg><input type="search" placeholder="Search students or classes" aria-label="Search students or classes"></label>
+        <button class="bell" aria-label="Notifications"><svg class="i"><use href="#bell"/></svg></button>
+        <div class="av">RS</div>
+      </div>
+    </header>
+
+    <div class="body">
+      <div class="head">
+        <div><h1>Classes</h1><p class="sub">1st Semester, SY 2026-2027 · 4 classes assigned to you</p></div>
+        <div class="actions"><button class="btn">Export list</button><button class="btn p">+ New class</button></div>
+      </div>
+
+      <section class="stats" aria-label="Summary">
+        <div class="stat"><div class="ic" style="background:var(--yellow)"><svg class="i"><use href="#users"/></svg></div><div><small>Total students</small><strong>78</strong></div></div>
+        <div class="stat"><div class="ic" style="background:var(--green)"><svg class="i"><use href="#ucheck"/></svg></div><div><small>Avg. attendance</small><strong>92%</strong></div></div>
+        <div class="stat"><div class="ic" style="background:var(--orange)"><svg class="i"><use href="#clock"/></svg></div><div><small>Late this week</small><strong>6</strong></div></div>
+        <div class="stat"><div class="ic" style="background:var(--red)"><svg class="i"><use href="#xc"/></svg></div><div><small>Absent this week</small><strong>11</strong></div></div>
+      </section>
+
+      <div class="chips" role="group" aria-label="Filter classes" id="chips">
+        <button class="chip" data-f="all" aria-pressed="true">All classes</button>
+        <button class="chip" data-f="today" aria-pressed="false">Today</button>
+        <button class="chip" data-f="week" aria-pressed="false">This week</button>
+        <button class="chip" data-f="archived" aria-pressed="false">Archived</button>
+      </div>
+
+      <section class="grid" id="grid" aria-live="polite"></section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var classes=[
+ {code:'IT212',sec:'IT2R2',name:'Data Structures and Algorithms',sched:'MF 08:00–10:00 AM',room:'Room 304',n:20,rate:92,today:true},
+ {code:'IT214',sec:'IT2R3',name:'Web Systems and Technologies',sched:'TTh 10:30 AM–12:00 PM',room:'Room 211',n:24,rate:89,next:'Tomorrow'},
+ {code:'IT222',sec:'IT2R1',name:'Database Management Systems',sched:'MF 01:00–03:00 PM',room:'Lab 2',n:18,rate:95,today:true},
+ {code:'IT232',sec:'IT2R4',name:'Human-Computer Interaction',sched:'W 09:00 AM–12:00 PM',room:'Room 305',n:16,rate:85,next:'Wednesday'}
+];
+function ic(id){return '<svg class="i"><use href="#'+id+'"/></svg>';}
+function card(c){
+  return '<article class="cls"><div class="cls-h"><div class="ic">'+ic('book')+'</div>'+
+  '<div class="t"><h2>'+c.name+'</h2><p>'+c.code+' · Section '+c.sec+'</p></div>'+
+  (c.today?'<span class="badge">Today</span>':'<span class="next">'+c.next+'</span>')+'</div>'+
+  '<div class="meta"><span>'+ic('cal')+c.sched+'</span><span>'+ic('pin')+c.room+'</span><span>'+ic('users')+c.n+' students</span></div>'+
+  '<div><div class="rate"><small>Attendance rate</small><b>'+c.rate+'%</b></div><div class="track"><i style="width:'+c.rate+'%"></i></div></div>'+
+  '<div class="cls-f"><button class="btn p" data-msg="Opening attendance for '+c.code+'">Take attendance</button><button class="btn" data-msg="Opening roster for '+c.code+'">View roster</button></div></article>';
+}
+var grid=document.getElementById('grid'),toast=document.getElementById('toast'),tt;
+function render(f){
+  var list=f==='today'?classes.filter(function(c){return c.today;}):f==='archived'?[]:classes;
+  grid.innerHTML=list.length?list.map(card).join(''):'<div class="empty"><b>No archived classes yet</b>Classes you archive at the end of a semester will show up here.</div>';
+}
+document.getElementById('chips').addEventListener('click',function(e){
+  var b=e.target.closest('.chip');if(!b)return;
+  this.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
+  render(b.dataset.f);
+});
+grid.addEventListener('click',function(e){
+  var b=e.target.closest('[data-msg]');if(!b)return;
+  toast.textContent=b.dataset.msg;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on');},1800);
+});
+render('all');
+</script>
+</body>
+</html>

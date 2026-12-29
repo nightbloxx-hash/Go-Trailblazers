@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Sign in (1440) · Check In, Trailblazers!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#121212;--side:#171717;--card:#242424;--field:#1a1a1a;--line:#333333;
+  --text:#f3f4f6;--mute:#9ca3af;--yellow:#facc15;--green:#4ade80;--orange:#fb923c;--red:#f87171;--ink:#111111;
+  color-scheme:dark;box-sizing:border-box;
+}
+html{background:var(--bg);min-width:1440px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/20px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.page{display:grid;grid-template-columns:600px 840px;width:1440px;min-height:1024px}
+
+/* brand panel */
+.brand-p{background:var(--side);border-right:1px solid var(--line);padding:48px;display:flex;flex-direction:column;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--yellow);display:grid;place-items:center;color:var(--ink)}
+.logo svg{width:22px;height:22px;stroke-width:2.5}
+.brand b{display:block;font-weight:600;font-size:16px;line-height:24px}
+.brand small{display:block;font-size:12px;line-height:16px;font-weight:500;color:var(--yellow)}
+.hero h1{margin:0 0 16px;font-size:44px;line-height:52px;font-weight:700;letter-spacing:-.5px}
+.hero h1 em{font-style:normal;color:var(--yellow)}
+.hero p{margin:0;font-size:16px;line-height:24px;color:var(--mute);max-width:420px}
+.ticks{margin:32px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
+.ticks li{display:flex;align-items:center;gap:12px;color:var(--text)}
+.ticks .ck{width:28px;height:28px;border-radius:8px;background:rgba(255,204,0,.32);color:var(--yellow);display:grid;place-items:center}
+.ticks .ck svg{width:16px;height:16px;stroke-width:2.5}
+.foot{font-size:12px;line-height:16px;color:var(--mute)}
+
+/* form */
+.form-p{display:grid;place-items:center;padding:48px}
+.box{width:440px}
+.box h2{margin:0;font-size:32px;line-height:40px;font-weight:700}
+.sub{margin:6px 0 28px;color:var(--mute)}
+.lbl{display:block;font-size:12px;line-height:16px;font-weight:500;color:var(--mute);margin-bottom:8px}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.role{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--mute);font-weight:500}
+.role:hover{color:var(--text)}
+.role svg{width:24px;height:24px}
+.role[aria-checked=true]{background:rgba(255,204,0,.32);border-color:var(--yellow);color:var(--yellow)}
+.hint{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin-bottom:24px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--mute);font-size:12px;line-height:16px}
+.hint svg{width:16px;height:16px;margin-top:0}
+.hint b{color:var(--text);font-weight:500}
+.fld{margin-bottom:18px}
+.wrap{position:relative}
+.ctl{width:100%;height:46px;padding:0 14px;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--text)}
+.ctl:focus{border-color:var(--yellow);outline:none}
+.ctl.err{border-color:var(--red)}
+.wrap .ctl{padding-right:48px}
+.eye{position:absolute;right:4px;top:3px;width:40px;height:40px;display:grid;place-items:center;background:none;border:0;color:var(--mute);border-radius:8px}
+.eye:hover{color:var(--text)}
+.msg{display:none;margin-top:6px;font-size:12px;line-height:16px;color:var(--red)}
+.fld.bad .msg{display:block}.fld.bad .ctl{border-color:var(--red)}
+.opts{display:flex;justify-content:space-between;align-items:center;margin:4px 0 24px}
+.chk{display:inline-flex;align-items:center;gap:10px;color:var(--mute);cursor:pointer}
+.chk input{appearance:none;width:18px;height:18px;margin:0;border:1px solid var(--line);border-radius:5px;background:var(--field);display:grid;place-items:center}
+.chk input:checked{background:var(--yellow);border-color:var(--yellow)}
+.chk input:checked::after{content:"";width:5px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+a.lnk{color:var(--yellow);font-weight:500;text-decoration:none}a.lnk:hover{text-decoration:underline}
+.btn{width:100%;height:46px;border-radius:10px;font-weight:600;border:1px solid var(--yellow);background:var(--yellow);color:var(--ink)}
+.btn:hover{background:#fde047}
+.help{margin:20px 0 0;text-align:center;font-size:12px;line-height:16px;color:var(--mute)}
+.ok{display:none;margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(74,222,128,.15);color:var(--green);font-weight:500}
+.ok.on{display:block}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></symbol>
+<symbol id="cap" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5M22 9v6"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</svg>
+
+<div class="page">
+  <aside class="brand-p">
+    <div class="brand"><div class="logo"><svg class="i"><use href="#check"/></svg></div><div><b>Check In,</b><small>Trailblazers!</small></div></div>
+    <div class="hero">
+      <h1>Attendance, <em>simplified</em> for every class.</h1>
+      <p>One place for admins, teachers and students to manage schedules, record check-ins and follow attendance.</p>
+      <ul class="ticks">
+        <li><span class="ck"><svg class="i"><use href="#check"/></svg></span>Real-time class check-in</li>
+        <li><span class="ck"><svg class="i"><use href="#check"/></svg></span>Per-student attendance reports</li>
+        <li><span class="ck"><svg class="i"><use href="#check"/></svg></span>Schedules and enrollment in one view</li>
+      </ul>
+    </div>
+    <div class="foot">1st Semester, SY 2026-2027</div>
+  </aside>
+
+  <main class="form-p">
+    <form class="box" id="f" novalidate>
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to continue to Check In, Trailblazers!</p>
+
+      <span class="lbl" id="rl">I am signing in as</span>
+      <div class="roles" role="radiogroup" aria-labelledby="rl">
+        <button type="button" class="role" role="radio" aria-checked="false" data-r="admin"><svg class="i"><use href="#shield"/></svg>Admin</button>
+        <button type="button" class="role" role="radio" aria-checked="true" data-r="teacher"><svg class="i"><use href="#book"/></svg>Teacher</button>
+        <button type="button" class="role" role="radio" aria-checked="false" data-r="student"><svg class="i"><use href="#cap"/></svg>Student</button>
+      </div>
+      <div class="hint"><svg class="i"><use href="#info"/></svg><span id="hint"></span></div>
+
+      <div class="fld" id="uf"><label class="lbl" for="u">Username</label><input class="ctl" id="u" autocomplete="username" placeholder="Enter your username"><div class="msg">Enter your username.</div></div>
+      <div class="fld" id="pf"><label class="lbl" for="p">Password</label>
+        <div class="wrap"><input class="ctl" id="p" type="password" autocomplete="current-password" placeholder="Enter your password"><button type="button" class="eye" id="eye" aria-label="Show password"><svg class="i"><use href="#eye"/></svg></button></div>
+        <div class="msg">Enter your password.</div></div>
+
+      <div class="opts"><label class="chk"><input type="checkbox">Remember me</label><a class="lnk" href="#">Forgot password?</a></div>
+      <button class="btn" type="submit">Sign in</button>
+      <div class="ok" id="ok" role="status"></div>
+      <p class="help">Trouble signing in? Contact your school administrator.</p>
+    </form>
+  </main>
+</div>
+
+<script>
+var info={
+ admin:'<b>Admin</b> sees Users, Courses, Subjects, Class Schedules, Enrollment and Reports.',
+ teacher:'<b>Teacher</b> sees Dashboard, Classes, Attendance, Students and Reports.',
+ student:'<b>Student</b> sees Dashboard, My Classes and My Attendance.'
+};
+var role='teacher',hint=document.getElementById('hint'),ok=document.getElementById('ok');
+function setRole(r){role=r;document.querySelectorAll('.role').forEach(function(b){b.setAttribute('aria-checked',b.dataset.r===r);});hint.innerHTML=info[r];ok.classList.remove('on');}
+document.querySelectorAll('.role').forEach(function(b){b.onclick=function(){setRole(b.dataset.r);};});
+setRole('teacher');
+var p=document.getElementById('p');
+document.getElementById('eye').onclick=function(){var s=p.type==='password';p.type=s?'text':'password';this.setAttribute('aria-label',s?'Hide password':'Show password');};
+document.getElementById('f').addEventListener('submit',function(e){
+  e.preventDefault();
+  var u=document.getElementById('u');
+  var bu=!u.value.trim(),bp=!p.value;
+  document.getElementById('uf').classList.toggle('bad',bu);
+  document.getElementById('pf').classList.toggle('bad',bp);
+  if(bu||bp){ok.classList.remove('on');return;}
+  ok.textContent='Signed in as '+role+'. Opening the '+role+' dashboard…';ok.classList.add('on');
+});
+</script>
+</body>
+</html>
