@@ -65,3 +65,10 @@ sample data. This page lists the names that changed since the proposal and how t
 | Late / absent time rules | `time_in` is stored | automatic status from time in |
 
 Remember that checks in the website are for the demo. A real backend must repeat every one of them.
+
+## Backend
+
+`server/server.js` is the only code that talks to MySQL. It returns each user only the rows they may see
+(`GET /api/bootstrap`) in the same shape the website used in its demo, so the website's screens didn't change.
+Teacher and student ids in the API are `account_id` values; the server maps them to `teacher_id` / `student_id`.
+The website keeps friendly checks for quick feedback, but the server repeats every rule and has the final say.

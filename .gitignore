@@ -1,0 +1,5 @@
+.env
+node_modules/
+server/uploads/
+*.log
+.DS_Store

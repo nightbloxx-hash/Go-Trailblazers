@@ -5,7 +5,7 @@
 -- Run on a disposable training database, never on production.
 -- Run order: 01 DDL -> 02 seed -> 03, 04, 05 queries -> 06 tests (meant to fail).
 -- =====================================================================
-USE checkin_trailblazers;
+USE go_trailblazers;
 -- Constraint tests, ALTER practice and referential integrity.
 -- Run the error tests ONE AT A TIME; each one is meant to FAIL with the error shown.
 
@@ -64,6 +64,6 @@ DROP TABLE ddl_experiment;
 SHOW TABLES;
 SELECT table_name, column_name, referenced_table_name, referenced_column_name
 FROM information_schema.key_column_usage
-WHERE table_schema = 'checkin_trailblazers'
+WHERE table_schema = 'go_trailblazers'
   AND referenced_table_name IS NOT NULL
 ORDER BY table_name, constraint_name, ordinal_position;

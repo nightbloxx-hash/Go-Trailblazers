@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Check In, Trailblazers! · Role-based prototype</title>
+<title>Check In, Trailblazers!</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#121212;--side:#171717;--card:#242424;--field:#1a1a1a;--line:#333;--text:#f3f4f6;--mute:#9ca3af;--y:#facc15;--g:#4ade80;--o:#fb923c;--r:#f87171;--ink:#111;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -52,6 +52,7 @@ td{padding:12px 12px 12px 0;border-top:1px solid var(--line);vertical-align:midd
 .modal form{width:min(480px,100%);max-height:90vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
 .modal h3{margin:0 0 16px;font-size:20px;line-height:28px}.mact{display:flex;justify-content:flex-end;gap:12px;margin-top:8px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}.toast.on{opacity:1}
+/* login */
 .lg{min-height:100vh;display:grid;place-items:center;padding:24px}.lg form{width:440px;max-width:100%}
 .lg h2{margin:24px 0 6px;font-size:32px;line-height:40px;font-weight:700}.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .role{padding:14px 8px;background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--mute);font-weight:500}
@@ -98,38 +99,13 @@ td{padding:12px 12px 12px 0;border-top:1px solid var(--line);vertical-align:midd
 <div class="modal" id="modal" hidden></div><div class="toast" id="toast" role="status"></div>
 
 <script>
-var API_BASE='http://127.0.0.1:5000/api';
-var authToken=sessionStorage.getItem('ct_token')||null;
-var apiSummary=null,apiAudit=null,apiExcuses=null,apiUsers=null;
-
-function saveSession(token,user){
- authToken=token||null;
- if(token)sessionStorage.setItem('ct_token',token);else sessionStorage.removeItem('ct_token');
- if(user)sessionStorage.setItem('ct_user',JSON.stringify(user));else sessionStorage.removeItem('ct_user');
-}
-
-async function apiFetch(path,opts){
- opts=opts||{};
- var headers=Object.assign({'Content-Type':'application/json'},opts.headers||{});
- if(authToken)headers.Authorization='Bearer '+authToken;
- var res=await fetch(API_BASE+path,Object.assign({},opts,{headers:headers}));
- var data=await res.json().catch(function(){return {};});
- if(!res.ok)throw new Error(data.error||('Request failed ('+res.status+')'));
- return data;
-}
-
-var D={
-users:[{"id":1,"name":"Admin User","username":"admin","role":"admin","status":"active","course":0}],
-courses:[{"id":1,"code":"BSIT","name":"Bachelor of Science in Information Technology"},{"id":2,"code":"BSCS","name":"Bachelor of Science in Computer Science"},{"id":3,"code":"BSIS","name":"Bachelor of Science in Information Systems"}],
-subjects:[{"id":1,"code":"IT212","name":"Database Systems","units":3}],
-schedules:[{"id":1,"teacher":2,"subject":1,"course":1,"section":"IT2R2","day":"Mon,Fri","time":"08:00–10:00","room":"Room 304"}],
-enroll:[],att:[],sessions:[],holidays:[],excuses:[],audit:[]};
-var uid=100,me=null,role='admin',mk={s:0,d:'2026-09-28',v:{}};
+var D={users:[],courses:[],subjects:[],schedules:[],enroll:[],att:[],sessions:[],holidays:[],excuses:[],audit:[]};
+var uid=100,me=null,role='teacher',mk={s:0,d:'2026-09-28',v:{}};
 var $=function(s){return document.querySelector(s);};
 var L={users:function(r){return r.name;},courses:function(r){return r.code;},subjects:function(r){return r.code+' '+r.name;},schedules:function(r){return nm('subjects',r.subject).split(' ')[0]+' · '+r.section+' · '+r.day;}};
-function nm(t,id){var r=(t==='users'&&Array.isArray(apiUsers)?apiUsers:D[t]).find(function(x){return x.id==id;});return r?L[t](r):'—';}
+function nm(t,id){var r=D[t].find(function(x){return x.id==id;});return r?L[t](r):'—';}
 var E={
-users:{t:'Users',c:['name','username','role','course>courses','status'],f:[['name','Full name'],['username','Username'],['password','Temporary password (8+ chars)','password'],['role','Role',['admin','teacher','student']],['course','Course (program)','>courses',1],['status','Status',['active','inactive']]]},
+users:{t:'Users',c:['name','username','role','course>courses','status'],f:[['name','Full name'],['username','Username'],['password','Temporary password','password'],['role','Role',['admin','teacher','student']],['course','Course (program)','>courses',1],['idno','ID number (optional)','text',1],['email','Email (optional)','text',1],['year','Year level (students)','number',1],['status','Status',['active','inactive']]]},
 courses:{t:'Courses',c:['code','name'],f:[['code','Course code'],['name','Course name']]},
 subjects:{t:'Subjects',c:['code','name','units'],f:[['code','Subject code'],['name','Subject name'],['units','Units','number']]},
 schedules:{t:'Class Schedules',c:['teacher>users','subject>subjects','course>courses','section','day','time','room'],f:[['teacher','Teacher','>users:teacher'],['subject','Subject','>subjects'],['course','Course (program)','>courses'],['section','Section'],['day','Days (like Mon,Fri)'],['time','Time'],['room','Room']]},
@@ -137,198 +113,172 @@ enroll:{t:'Enrollment',c:['student>users','schedule>schedules','status'],f:[['st
 att:{t:'Attendance',c:['date','schedule>schedules','student>users','status','time','remarks'],f:[['schedule','Class','>schedules'],['student','Student','>users:student'],['date','Date','date'],['status','Status',['Present','Late','Excused','Absent']],['time','Time in','time',1],['remarks','Remarks','text',1]]},
 sessions:{t:'Class Sessions',c:['schedule>schedules','date','status'],f:[['schedule','Class','>schedules'],['date','Date','date'],['status','Status',['open','closed','cancelled']]]},
 holidays:{t:'Academic Calendar',c:['date','name'],f:[['date','Date','date'],['name','Holiday name']]}};
-var W={admin:['users','att','sessions'],teacher:['att','sessions'],student:[]};
-var PAGES={admin:['dash','users','att','requests','reports','audit','profile'],teacher:['dash','mark','sessions','att','students','requests','reports','profile'],student:['dash','mine','myatt','requests','profile']};
-var GROUPS={admin:[['',['dash']],['MANAGE',['users']],['ATTENDANCE',['att','requests','reports']],['SYSTEM',['audit','profile']]],teacher:[['',['dash','mark']],['MY CLASSES',['sessions','att','students','requests','reports']],['ACCOUNT',['profile']]],student:[['',['dash','mine','myatt','requests']],['ACCOUNT',['profile']]]};
-var NAV={dash:['Dashboard','grid'],users:['Users','users'],att:['Attendance','cal'],mark:['Take attendance','check'],students:['My Students','users'],mine:['My Classes','book'],myatt:['My Attendance','chart'],profile:['Profile & Security','sliders'],sessions:['Class Sessions','cal'],reports:['Reports','chart'],audit:['Audit Log','check'],requests:['Requests','check']};
+var W={admin:Object.keys(E),teacher:['att','sessions'],student:[]};
+var PAGES={admin:['dash'].concat(Object.keys(E)).concat(['reports','requests','audit','profile']),teacher:['dash','mark','sessions','att','students','requests','reports','profile'],student:['dash','mine','myatt','requests','profile']};
+var GROUPS={admin:[['',['dash']],['MANAGE',['users','courses','subjects','schedules','sessions','holidays','enroll']],['ATTENDANCE',['att','requests','reports']],['SYSTEM',['audit','profile']]],teacher:[['',['dash','mark']],['MY CLASSES',['sessions','att','students','requests','reports']],['ACCOUNT',['profile']]],student:[['',['dash','mine','myatt','requests']],['ACCOUNT',['profile']]]};
+var NAV={dash:['Dashboard','grid'],users:['Users','users'],courses:['Courses','book'],subjects:['Subjects','book'],schedules:['Schedules','cal'],enroll:['Enrollment','users'],att:['Attendance','cal'],mark:['Take attendance','check'],students:['My Students','users'],mine:['My Classes','book'],myatt:['My Attendance','chart'],profile:['Profile & Security','sliders'],sessions:['Class Sessions','cal'],reports:['Reports','chart'],audit:['Audit Log','check'],holidays:['Calendar','cal'],requests:['Requests','check']};
 function can(k){return W[me.role].indexOf(k)>-1;}
 function myScheds(){return D.schedules.filter(function(s){return s.teacher===me.id;}).map(function(s){return s.id;});}
-function rows(k){if(k==='users'&&Array.isArray(apiUsers))return apiUsers.map(function(u){return {id:u.id,name:u.name,username:u.username,role:u.role,course:u.course_id||0,status:u.status};});return D[k];}
+function rows(k){var r=D[k];if((k==='att'||k==='sessions')&&me.role==='teacher'){var m=myScheds();r=r.filter(function(a){return m.indexOf(a.schedule)>-1;});}return r;}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function bd(v){var c={Present:'bg',active:'bg',enrolled:'bg',open:'bg',on:'bg',Late:'bo',Excused:'by',closed:'bm',off:'bm',Absent:'br',inactive:'br',dropped:'br',cancelled:'br'}[v];return c?'<span class="badge '+c+'">'+esc(v)+'</span>':esc(v);}
 function pct(a){a=a.filter(function(x){return x.status!=='Excused';});return a.length?Math.round(a.filter(function(x){return x.status!=='Absent';}).length/a.length*100):0;}
-function say(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){t.classList.remove('on');},2200);}
+function say(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){t.classList.remove('on');},1800);}
 function table(h,rs){return '<div class="tw"><table><thead><tr>'+h.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr></thead><tbody>'+(rs.join('')||'<tr><td colspan="'+h.length+'" style="color:var(--mute)">Nothing to show yet.</td></tr>')+'</tbody></table></div>';}
 function head(t,s,act){return '<div class="head"><div><h1>'+t+'</h1><p class="sub">'+s+'</p></div>'+(act||'')+'</div>';}
 function stats(a){var cl=['var(--y)','var(--g)','var(--o)','var(--r)'];return '<div class="stats">'+a.map(function(x,i){return '<div class="stat"><i style="background:'+cl[i]+'"></i><div><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div></div>';}).join('')+'</div>';}
 
-async function syncApiData(){
- if(!authToken||!me)return;
- try{apiSummary=await apiFetch('/attendance-summary');}catch(_){apiSummary=null;}
- try{apiExcuses=await apiFetch('/excuses');}catch(_){apiExcuses=null;}
- if(me.role==='admin'){
-  try{apiUsers=await apiFetch('/users');}catch(_){apiUsers=null;}
-  try{apiAudit=await apiFetch('/audit-log');}catch(_){apiAudit=null;}
- }
- render();
-}
-
 var V={
-dash:function(){
- var r=me.role,uc=Array.isArray(apiUsers)?apiUsers.length:D.users.length;
- var s=r==='admin'?[['Users',uc],['Courses',D.courses.length],['Reports',Array.isArray(apiSummary)?apiSummary.length:0],['Requests',Array.isArray(apiExcuses)?apiExcuses.length:0]]:[['My classes',0],['My students',0],['Avg. attendance','0%'],['Absences',0]];
- return head('Hello, '+esc(me.name.split(' ')[0])+'!','Signed in as '+r+(authToken?' · MySQL API connected':' · Offline'))+stats(s)+'<section class="panel"><h2>Database actions</h2><p>Use Users to create, deactivate, or delete accounts directly in MySQL.</p></section>';
-},
-requests:function(){
- var list=Array.isArray(apiExcuses)?apiExcuses:[];
- var rs=list.map(function(r){var bc={pending:'bo',approved:'bg',rejected:'br'}[r.status]||'bm';
-  return '<tr><td>'+esc(r.student_name||'—')+'</td><td>'+esc(r.section||'—')+'</td><td>'+esc(r.session_date||'')+'</td><td>'+esc(r.request_type)+'</td><td>'+esc(r.reason||'')+'</td><td><span class="badge '+bc+'">'+esc(r.status)+'</span></td><td class="a">'+(r.status==='pending'?'<button class="btn sm" data-a="dec" data-id="'+r.request_id+'" data-s="approved">Approve</button><button class="btn sm d" data-a="dec" data-id="'+r.request_id+'" data-s="rejected">Reject</button>':'')+'</td></tr>';});
- return head('Requests','Review excuses and disputes from MySQL')+'<section class="panel">'+table(['Student','Class','Date','Type','Reason','Status',''],rs)+'</section>';
-},
-reports:function(){
- var list=Array.isArray(apiSummary)?apiSummary:[];
- var rs=list.map(function(x){return '<tr><td>'+esc(x.student_name)+'</td><td>'+esc((x.student_number?x.student_number+' · ':'')+x.section)+'</td><td>'+x.present+'</td><td>'+x.late+'</td><td>'+x.excused+'</td><td>'+x.absent+'</td><td>'+(x.rate_pct==null?'—':x.rate_pct+'%')+'</td></tr>';});
- return head('Reports','Live summary from v_attendance_summary')+'<section class="panel">'+table(['Student','Class','Present','Late','Excused','Absent','Rate'],rs)+'</section>';
-},
-audit:function(){
- var list=Array.isArray(apiAudit)?apiAudit:[];
- var rs=list.map(function(a){return '<tr><td>'+esc(a.logged_at)+'</td><td>'+esc(a.username)+'</td><td>'+esc(a.action)+'</td><td>'+esc(a.table_name)+'</td><td>'+esc(a.record_id)+'</td></tr>';});
- return head('Audit Log','Who changed what, newest first')+'<section class="panel">'+table(['Time','User','Action','Table','Record'],rs)+'</section>';
-},
-profile:function(){
- return head('Profile &amp; Security','Account details')+
-  '<section class="panel"><h2>Signed-in account</h2><p>Name: '+esc(me.name)+' · Username: '+esc(me.username)+' · Role: '+esc(me.role)+'</p></section>';
-}
+dash:function(){var r=me.role,s,info;
+ if(r==='admin'){s=[['Users',D.users.length],['Courses',D.courses.length],['Class schedules',D.schedules.length],['Enrollments',D.enroll.length]];info='Full control: create, edit and delete users, courses, subjects, schedules, enrollment and attendance.';}
+ else if(r==='teacher'){var m=myScheds(),a=rows('att');s=[['My classes',m.length],['My students',new Set(D.enroll.filter(function(e){return m.indexOf(e.schedule)>-1;}).map(function(e){return e.student;})).size],['Avg. attendance',pct(a)+'%'],['Absences logged',a.filter(function(x){return x.status==='Absent';}).length]];info='You can take attendance, edit attendance records and view students for your own classes. Admin pages are locked.';}
+ else{var a2=D.att.filter(function(x){return x.student===me.id;});s=[['My classes',D.enroll.filter(function(e){return e.student===me.id;}).length],['Attendance',pct(a2)+'%'],['Late',a2.filter(function(x){return x.status==='Late';}).length],['Absent',a2.filter(function(x){return x.status==='Absent';}).length]];info='You can view your own classes and attendance, and send excuse or dispute requests to your teacher. Everything else is locked.';}
+ return head('Hello, '+esc(me.name.split(' ')[0])+'!','Signed in as '+r+(me.course?' · '+nm('courses',me.course)+' program':''))+stats(s)+alerts()+progs()+'<section class="panel"><h2>Your access</h2><p>'+info+'</p>'+(r!=='admin'?'<div><button class="btn sm" data-a="try">Try opening Users (admin only)</button></div>':'')+'</section>';},
+mark:function(){var m=D.schedules.filter(function(s){return s.teacher===me.id;});if(!mk.s)mk.s=m[0]&&m[0].id;
+ var se=D.sessions.filter(function(x){return x.schedule==mk.s&&x.status!=='cancelled';}).sort(function(a,b){return a.date<b.date?-1:1;});if(!se.some(function(x){return x.date===mk.d;}))mk.d=se.length?se[se.length-1].date:'';var cur=se.find(function(x){return x.date===mk.d;}),ss=se.map(function(x){return '<option'+(x.date===mk.d?' selected':'')+'>'+x.date+'</option>';}).join('');
+ var st=D.enroll.filter(function(e){return e.schedule==mk.s&&e.status==='enrolled';});var done=st.filter(function(e){return D.att.some(function(a){return a.schedule==mk.s&&a.student==e.student&&a.date==mk.d;});}).length,pr=st.length?Math.round(done/st.length*100):0;
+ var rs=st.map(function(e){var ex=D.att.find(function(a){return a.schedule==mk.s&&a.student==e.student&&a.date==mk.d;}),v=mk.v[e.student]||(mk.v[e.student]={status:ex?ex.status:'Present',remarks:ex?ex.remarks:'',time:ex&&ex.time?ex.time:''});
+  return '<tr><td>'+esc(nm('users',e.student))+'</td><td><div class="seg">'+['Present','Late','Excused','Absent'].map(function(x){return '<button type="button" class="'+x[0]+'" aria-pressed="'+(v.status===x)+'" data-a="st" data-id="'+e.student+'" data-s="'+x+'">'+x+'</button>';}).join('')+'</div></td><td><input class="ctl ti" type="time" data-ti="'+e.student+'" value="'+esc(v.time||'')+'" aria-label="Time in"></td><td><input class="ctl" style="height:34px" data-rm="'+e.student+'" value="'+esc(v.remarks)+'" placeholder="Remarks" aria-label="Remarks"></td></tr>';});
+ return head('Take attendance',(cur?'Session status: '+cur.status+'. Save first, then close the session to mark everyone without a record absent.':'No class sessions yet. Add one under Class Sessions.'),'<div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" data-a="closes">Close session</button><button class="btn p" data-a="save">Save attendance</button></div>')+'<section class="panel"><div class="bar"><div class="fld"><label class="lbl" for="ms">Class</label><select class="ctl" id="ms">'+m.map(function(s){return '<option value="'+s.id+'"'+(s.id==mk.s?' selected':'')+'>'+esc(L.schedules(s))+'</option>';}).join('')+'</select></div><div class="fld"><label class="lbl" for="md">Date</label><select class="ctl" id="md">'+ss+'</select></div></div>'+'<div class="tr" aria-hidden="true"><i style="width:'+pr+'%"></i></div><p style="margin:0;font-size:12px;line-height:16px;color:var(--mute)">'+done+' of '+st.length+' students recorded for this session</p><div class="bar"><button class="btn sm" data-a="allp">Mark all present</button><div class="fld" style="min-width:0"><label class="lbl" for="rl">Late after (min)</label><input class="ctl mini" type="number" min="0" id="rl" value="'+((me.rules||{}).late||15)+'"></div><div class="fld" style="min-width:0"><label class="lbl" for="ra">Absent after (min)</label><input class="ctl mini" type="number" min="0" id="ra" value="'+((me.rules||{}).absent||30)+'"></div></div>'+table(['Student','Status','Time in','Remarks'],rs)+'</section>';},
+students:function(){var m=myScheds(),rs=D.enroll.filter(function(e){return m.indexOf(e.schedule)>-1;}).map(function(e){var a=D.att.filter(function(x){return x.student===e.student&&x.schedule===e.schedule;});return '<tr><td>'+esc(nm('users',e.student))+'</td><td>'+esc(nm('schedules',e.schedule))+'</td><td>'+(a.length?pct(a)+'%':'—')+'</td><td>'+a.filter(function(x){return x.status==='Absent';}).length+'</td></tr>';});
+ return head('My Students','Students enrolled in your classes')+'<section class="panel">'+table(['Student','Class','Attendance','Absences'],rs)+'</section>';},
+mine:function(){var rs=D.enroll.filter(function(e){return e.student===me.id;}).map(function(e){var s=D.schedules.find(function(x){return x.id===e.schedule;}),a=D.att.filter(function(x){return x.student===me.id&&x.schedule===s.id;});return '<tr><td>'+esc(nm('subjects',s.subject))+'</td><td>'+esc(nm('users',s.teacher))+'</td><td>'+s.day+' '+s.time+'</td><td>'+esc(s.room)+'</td><td>'+(a.length?pct(a)+'%':'—')+'</td></tr>';});
+ return head('My Classes','Classes you are enrolled in')+'<section class="panel">'+table(['Subject','Teacher','Schedule','Room','Attendance'],rs)+'</section>';},
+myatt:function(){var rs=D.att.filter(function(a){return a.student===me.id;}).map(function(a){return '<tr><td>'+a.date+'</td><td>'+esc(nm('schedules',a.schedule))+'</td><td>'+bd(a.status)+'</td><td>'+esc(a.remarks||'—')+'</td></tr>';});
+ return head('My Attendance','Your own attendance history')+'<section class="panel">'+table(['Date','Class','Status','Remarks'],rs)+'</section>';}
 };
+function pm(id,t,ok){var e=$('#'+id);e.textContent=t;e.className=ok?'ok':'err';e.hidden=false;}
+var TODAY='2026-09-28';
+function grab(){document.querySelectorAll('[data-rm]').forEach(function(i){(mk.v[i.dataset.rm]||(mk.v[i.dataset.rm]={})).remarks=i.value;});}
+V.requests=function(){var st=me.role==='student',list=D.excuses.filter(function(r){return me.role==='admin'||(st?r.student===me.id:myScheds().indexOf(r.schedule)>-1);});
+ var rs=list.map(function(r){var bc={pending:'bo',approved:'bg',rejected:'br'}[r.status];
+  return '<tr>'+(st?'':'<td>'+esc(nm('users',r.student))+'</td>')+'<td>'+esc(nm('schedules',r.schedule))+'</td><td>'+r.date+'</td><td>'+(r.type==='dispute'?'Dispute':'Excuse')+'</td><td>'+esc(r.note)+(r.file?' <span style="color:var(--mute)">('+esc(r.file)+')</span>':'')+'</td><td><span class="badge '+bc+'">'+r.status+'</span></td>'+(st?'':'<td class="a">'+(r.status==='pending'?'<button class="btn sm" data-a="dec" data-id="'+r.id+'" data-s="approved">Approve</button><button class="btn sm d" data-a="dec" data-id="'+r.id+'" data-s="rejected">Reject</button>':'')+'</td>')+'</tr>';});
+ var form='';if(st){var op=D.enroll.filter(function(e){return e.student===me.id&&e.status==='enrolled';}).map(function(e){return '<option value="'+e.schedule+'">'+esc(nm('schedules',e.schedule))+'</option>';}).join('');
+  form='<section class="panel"><h2>New request</h2><p>Excuse an absence, or dispute a mark you think is wrong. Your teacher decides.</p><div class="bar"><div class="fld"><label class="lbl" for="rt">Type</label><select class="ctl" id="rt"><option value="excuse">Excuse an absence</option><option value="dispute">Dispute a record</option></select></div><div class="fld"><label class="lbl" for="rc">Class</label><select class="ctl" id="rc">'+op+'</select></div><div class="fld"><label class="lbl" for="rd">Date</label><input class="ctl" id="rd" type="date"></div></div><div class="bar"><div class="fld" style="flex:1"><label class="lbl" for="rn">Reason</label><input class="ctl" id="rn" placeholder="e.g. At the clinic"></div><div class="fld"><label class="lbl" for="rf">Attachment (optional)</label><input class="ctl" id="rf" type="file" accept="image/*,.pdf" style="padding-top:10px"></div></div><p class="err" id="rm" hidden></p><div><button class="btn p" data-a="req">Send request</button></div></section>';}
+ return head(st?'My Requests':'Requests',st?'Send excuses and disputes to your teacher':'Review excuses and disputes from your students')+form+'<section class="panel">'+table((st?[]:['Student']).concat(['Class','Date','Type','Reason','Status']).concat(st?[]:['']),rs)+'</section>';};
+function log(){}  // the server writes the audit log
+function fe(t){var e=$('#fe');e.textContent=t;e.hidden=false;}
+function mins(t){var m=/(\d+):(\d+)\D+(\d+):(\d+)/.exec(t);return m?[+m[1]*60+(+m[2]),+m[3]*60+(+m[4])]:null;}
+function days(s){return String(s).split(',').map(function(t){return t.trim();});}
+function conflict(r,id){if(days(r.day).some(function(d){return ['Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(d)<0;}))return 'Days must look like Mon,Fri.';var a=mins(r.time);if(!a)return 'Enter the time like 08:00–10:00.';if(a[0]>=a[1])return 'End time must be after the start time.';
+ var c=D.schedules.find(function(x){var b=mins(x.time);return x.id!=id&&days(x.day).some(function(d){return days(r.day).indexOf(d)>-1;})&&b&&a[0]<b[1]&&b[0]<a[1]&&(x.teacher===r.teacher||x.room.toLowerCase()===r.room.toLowerCase());});
+ return c?(c.teacher===r.teacher?nm('users',c.teacher)+' already teaches':c.room+' is already booked')+' on '+c.day+' '+c.time+'.':'';}
+function summ(){var m=me.role==='teacher'?myScheds():null;return D.enroll.filter(function(e){return e.status==='enrolled'&&(!m||m.indexOf(e.schedule)>-1);}).map(function(e){var a=D.att.filter(function(x){return x.student===e.student&&x.schedule===e.schedule;}),c=function(s){return a.filter(function(x){return x.status===s;}).length;};return {st:nm('users',e.student),cl:nm('schedules',e.schedule),P:c('Present'),L:c('Late'),E:c('Excused'),A:c('Absent'),r:a.length?pct(a):null};});}
+function progs(){if(me.role!=='admin')return '';var rs=D.courses.map(function(c){var u=function(r){return D.users.filter(function(x){return x.role===r&&x.course===c.id;}).length;};return '<tr><td>'+esc(c.code)+' — '+esc(c.name)+'</td><td>'+u('student')+'</td><td>'+u('teacher')+'</td><td>'+D.schedules.filter(function(s){return s.course===c.id;}).length+'</td></tr>';});return '<section class="panel"><h2>Programs</h2>'+table(['Course','Students','Teachers','Classes'],rs)+'</section>';}
+function alerts(){var l=me.role==='student'?(function(){var a=D.att.filter(function(x){return x.student===me.id;});return a.length&&pct(a)<75?['Your attendance is '+pct(a)+'%, below the 75% requirement.']:[];})():summ().filter(function(x){return x.r!==null&&x.r<75;}).map(function(x){return esc(x.st)+' · '+esc(x.cl)+' is at '+x.r+'%.';});
+ return l.length?'<section class="panel" style="border:1px solid var(--r)"><h2>Low attendance alerts</h2>'+l.map(function(t){return '<p>'+t+'</p>';}).join('')+'</section>':'';}
+V.reports=function(){var s=summ(),low=s.filter(function(x){return x.r!==null&&x.r<75;}).length;
+ var rs=s.map(function(x){return '<tr><td>'+esc(x.st)+'</td><td>'+esc(x.cl)+'</td><td>'+x.P+'</td><td>'+x.L+'</td><td>'+x.E+'</td><td>'+x.A+'</td><td>'+(x.r===null?'—':x.r+'%')+'</td><td>'+(x.r!==null&&x.r<75?'<span class="badge br">Low</span>':'')+'</td></tr>';});
+ return head('Reports',low+' student'+(low===1?'':'s')+' below 75% attendance','<button class="btn p" data-a="csv">Export CSV</button>')+'<section class="panel">'+table(['Student','Class','Present','Late','Excused','Absent','Rate','Alert'],rs)+'</section>';};
+V.audit=function(){var rs=D.audit.map(function(a){return '<tr><td>'+esc(a.time)+'</td><td>'+esc(a.user)+'</td><td>'+esc(a.action)+'</td><td>'+esc(a.table)+'</td><td>'+esc(a.rec)+'</td></tr>';});return head('Audit Log','Who changed what, newest first')+'<section class="panel">'+table(['Time','User','Action','Table','Record'],rs)+'</section>';};
 
-V.users=function(){
- var e=E.users,w=can('users'),list=rows('users');
- var rs=list.map(function(r){
-  return '<tr>'+
-   '<td>'+esc(r.name)+'</td>'+
-   '<td>'+esc(r.username)+'</td>'+
-   '<td>'+esc(r.role)+'</td>'+
-   '<td>'+esc(r.course?nm('courses',r.course):'—')+'</td>'+
-   '<td>'+bd(r.status)+'</td>'+
-   (w?'<td class="a">'+
-    (r.status==='active'?'<button class="btn sm" data-a="deact" data-id="'+r.id+'">Deactivate</button>':'<button class="btn sm" data-a="act" data-id="'+r.id+'">Activate</button>')+
-    '<button class="btn sm d" data-a="del" data-k="users" data-id="'+r.id+'">Delete</button>'+
-   '</td>':'')+
-  '</tr>';
- });
- return head(e.t,'Manage user accounts in MySQL',w?'<button class="btn p" data-a="add" data-k="users">+ Add</button>':'')+
-  '<section class="panel"><input class="ctl" id="q" placeholder="Search users…" style="max-width:320px">'+
-  table(['Name','Username','Role','Course','Status',w?'':''],rs)+'</section>';
-};
+function ini(u){return u.name.split(' ').map(function(w){return w[0];}).slice(0,2).join('');}
+function who(){var i=ini(me);['#uav','#tav'].forEach(function(s){var e=$(s);e.textContent=me.photo?'':i;e.classList.toggle('ph',!!me.photo);e.style.backgroundImage=me.photo?'url('+me.photo+')':'';});$('#un').textContent=me.name;}
+V.profile=function(){var b=me.must?'<section class="panel" style="border:1px solid var(--y)"><h2>Choose a new password</h2><p>Your password was set by an administrator. Please change it below to continue.</p></section>':'';
+ return head('Profile &amp; Security','Manage your account details and sign-in security')+b+'<div class="cols"><section class="panel"><h2>Profile</h2>'+
+ '<div style="display:flex;align-items:center;gap:20px"><div class="av pfp'+(me.photo?' ph':'')+'" style="'+(me.photo?'background-image:url('+me.photo+')':'')+'">'+(me.photo?'':esc(ini(me)))+'</div><div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" data-a="up">Upload photo</button>'+(me.photo?'<button class="btn sm d" data-a="rmph">Remove</button>':'')+'</div><p id="phm" style="margin-top:8px;font-size:12px;line-height:16px">JPG, PNG or WebP · up to 2 MB</p><label class="chk" style="margin-top:8px"><input type="checkbox" id="pcn"'+(me.consent?' checked':'')+'>I agree my photo may be shown to my teachers and administrators.</label></div><input type="file" id="pfile" accept="image/png,image/jpeg,image/webp" hidden></div>'+
+ '<div class="fld"><label class="lbl" for="pn">Full name</label><input class="ctl" id="pn" value="'+esc(me.name)+'"></div>'+
+ '<div class="fld"><label class="lbl" for="pu">Username</label><input class="ctl" id="pu" value="'+esc(me.username)+'" autocomplete="username"></div>'+
+ '<div class="fld"><label class="lbl" for="pcu">Current password (needed to change your username)</label><input class="ctl" id="pcu" type="password" autocomplete="current-password"></div>'+
+ '<div class="fld"><label class="lbl">Role</label><input class="ctl" value="'+esc(me.role)+'" disabled style="text-transform:capitalize"><p style="margin-top:6px;font-size:12px;line-height:16px">Only an administrator can change your role.</p></div>'+
+ '<div class="fld"><label class="lbl">Course (program)</label><input class="ctl" value="'+esc(me.course?nm('courses',me.course)+' — '+((D.courses.find(function(c){return c.id===me.course;})||{}).name||''):'All programs')+'" disabled><p style="margin-top:6px;font-size:12px;line-height:16px">Only an administrator can change your course.</p></div>'+
+ '<p id="pfm" hidden></p><div><button class="btn p" data-a="pf">Save profile</button></div></section>'+
+ '<section class="panel"><h2>Security</h2><p>Use at least 8 characters, different from your current password.</p>'+
+ '<div class="fld"><label class="lbl" for="pc">Current password</label><input class="ctl" id="pc" type="password" autocomplete="current-password"></div>'+
+ '<div class="fld"><label class="lbl" for="pnw">New password</label><input class="ctl" id="pnw" type="password" autocomplete="new-password"></div>'+
+ '<div class="fld"><label class="lbl" for="pcf">Confirm new password</label><input class="ctl" id="pcf" type="password" autocomplete="new-password"></div>'+
+ '<p id="pwm" hidden></p><div><button class="btn p" data-a="pw">Change password</button></div></section></div><section class="panel"><h2>Privacy</h2><p>Your name, photo and attendance are visible only to you, your teachers and administrators. Passwords are never shown to anyone, and your photo is used only inside this system.</p></section>';};
+Object.keys(E).forEach(function(k){V[k]=function(){var e=E[k],w=can(k),rs=rows(k).map(function(r){return '<tr>'+e.c.map(function(c){var p=c.split('>'),v=r[p[0]];return '<td>'+(p[1]?esc(nm(p[1],v)):bd(v))+'</td>';}).join('')+(w?'<td class="a"><button class="btn sm" data-a="edit" data-k="'+k+'" data-id="'+r.id+'">Edit</button><button class="btn sm d" data-a="del" data-k="'+k+'" data-id="'+r.id+'">'+(k==='users'?'Deactivate':'Delete')+'</button></td>':'')+'</tr>';});
+ return head(e.t,(me.role==='admin'?'Manage all ':'Manage your class ')+e.t.toLowerCase(),w?'<div style="display:flex;gap:12px;flex-wrap:wrap">'+(k==='sessions'?'<button class="btn" data-a="gen">Generate sessions</button>':(k==='users'||k==='enroll')&&me.role==='admin'?'<button class="btn" data-a="imp" data-k="'+k+'">Import CSV</button>':'')+'<button class="btn p" data-a="add" data-k="'+k+'">+ Add</button></div>':'')+'<section class="panel"><input class="ctl" id="q" placeholder="Search this list…" aria-label="Search this list" style="max-width:320px">'+table(e.c.map(function(c){return c.split('>')[0];}).concat(w?['']:[]),rs)+'</section>';};});
 
-function render(){
- if(!me)return;
- var p=(location.hash||'#dash').slice(1);
- var ok=PAGES[me.role].indexOf(p)>-1;
- $('#nav').innerHTML=GROUPS[me.role].map(function(g){return (g[0]?'<div class="ng">'+g[0]+'</div>':'')+g[1].map(function(k){return '<a href="#'+k+'"'+(k===p?' aria-current="page"':'')+'><svg class="i"><use href="#'+NAV[k][1]+'"/></svg>'+NAV[k][0]+'</a>';}).join('');}).join('');
- $('#crumb').textContent=ok?NAV[p][0]:'Access denied';
- $('#view').innerHTML=ok?V[p]():head('Access denied','Restricted page');
-}
+function render(){if(!me)return;var p=(location.hash||'#dash').slice(1);if(me.must&&p!=='profile'){location.hash='#profile';return;}var ok=PAGES[me.role].indexOf(p)>-1;
+ $('#nav').innerHTML=GROUPS[me.role].map(function(g){return (g[0]?'<div class="ng">'+g[0]+'</div>':'')+g[1].map(function(k){return '<a href="#'+k+'"'+(k===p?' aria-current="page"':'')+'><svg class="i"><use href="#'+NAV[k][1]+'"/></svg>'+(k==='att'&&me.role==='teacher'?'Records':k==='requests'&&me.role==='student'?'My Requests':NAV[k][0])+'</a>';}).join('');}).join('');
+ $('#crumb').textContent=ok?(NAV[p]?NAV[p][0]:''):'Access denied';
+ $('#view').innerHTML=ok?V[p]():head('Access denied','Your '+me.role+' account can’t open this page.')+'<section class="panel"><h2>This area is restricted</h2><p>Only accounts with the right role can open it. Ask an administrator if you need access.</p><div><a class="btn p" href="#dash" style="text-decoration:none">Back to dashboard</a></div></section>';}
 window.addEventListener('hashchange',render);
 
-function field(f){
- var k=f[0],t=f[2]||'text',o='';
- if(Array.isArray(t))o='<select class="ctl" name="'+k+'">'+t.map(function(x){return '<option>'+x+'</option>';}).join('')+'</select>';
- else if(t==='>courses')o='<select class="ctl" name="'+k+'">'+(f[3]?'<option value="">— none —</option>':'')+D.courses.map(function(c){return '<option value="'+c.id+'">'+esc(c.code)+' — '+esc(c.name)+'</option>';}).join('')+'</select>';
- else o='<input class="ctl" name="'+k+'" type="'+t+'">';
- return '<div class="fld"><label class="lbl">'+f[1]+'</label>'+o+'</div>';
-}
+function field(f,r){var k=f[0],t=f[2]||'text',v=r[k]==null?'':r[k],o='';
+ if(Array.isArray(t))o='<select class="ctl" name="'+k+'">'+t.map(function(x){return '<option'+(x===v?' selected':'')+'>'+x+'</option>';}).join('')+'</select>';
+ else if(t.charAt(0)==='>'){var q=t.slice(1).split(':'),it=D[q[0]].filter(function(x){return !q[1]||x.role===q[1];});if(q[0]==='schedules'&&me.role==='teacher'){var m=myScheds();it=it.filter(function(x){return m.indexOf(x.id)>-1;});}if(q[0]==='users'&&me.role==='teacher')it=it.filter(function(x){return x.course===me.course;});
+  o='<select class="ctl" name="'+k+'">'+(f[3]?'<option value="">— none —</option>':'')+it.map(function(x){return '<option value="'+x.id+'"'+(x.id==v?' selected':'')+'>'+esc(L[q[0]](x))+'</option>';}).join('')+'</select>';}
+ else o='<input class="ctl" name="'+k+'" type="'+t+'" value="'+(t==='password'?'':esc(v))+'"'+(t==='password'&&r.id?' placeholder="Leave blank to keep"':'')+'>';
+ return '<div class="fld"><label class="lbl">'+f[1]+'</label>'+o+'</div>';}
+function openForm(k,id){var e=E[k],r=id?D[k].find(function(x){return x.id==id;}):{};
+ $('#modal').innerHTML='<form data-k="'+k+'" data-id="'+(id||'')+'" novalidate><h3>'+(id?'Edit':'Add')+' · '+e.t+'</h3>'+e.f.map(function(f){return field(f,r);}).join('')+'<p class="err" id="fe" hidden></p><div class="mact"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn p" type="submit">Save</button></div></form>';$('#modal').hidden=false;}
+function ask(msg,fn,lb){$('#modal').innerHTML='<form><h3>'+msg+'</h3><div class="mact"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn d" type="submit">'+(lb||'Delete')+'</button></div></form>';$('#modal').hidden=false;ask.fn=fn;}
 
-function openAddUser(){
- var e=E.users;
- $('#modal').innerHTML='<form data-mode="add-user" novalidate><h3>Add · Users</h3>'+e.f.map(field).join('')+'<p class="err" id="fe" hidden></p><div class="mact"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn p" type="submit">Save</button></div></form>';
- $('#modal').hidden=false;
-}
-
-function ask(msg,fn,lb){
- $('#modal').innerHTML='<form data-mode="confirm"><h3>'+msg+'</h3><p class="err" id="fe" hidden></p><div class="mact"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn d" type="submit">'+(lb||'Delete')+'</button></div></form>';
- $('#modal').hidden=false;
- ask.fn=fn;
-}
-
-function fe(t){var e=$('#fe');if(e){e.textContent=t;e.hidden=false;}}
+function api(m,u,b){return fetch(u,{method:m,credentials:'same-origin',headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok){var er=new Error(j.error||'Something went wrong.');er.status=r.status;if(r.status===401&&me)out('Your session ended. Please sign in again.');throw er;}return j;});});}
+function boot(){return api('GET','/api/bootstrap').then(function(j){D=j.data;me=D.users.find(function(u){return u.id===j.me.id;});me.rules=j.me.rules;me.must=j.me.must;});}
+function enter(){mk={s:0,d:'',v:{}};$('#login').hidden=true;$('#app').hidden=false;who();$('#ur').textContent=me.role;bump();if(!location.hash)location.hash='#dash';render();}
+function act(m,u,b,msg,fail){return api(m,u,b).then(function(r){return boot().then(function(){$('#modal').hidden=true;render();if(msg)say(msg);return r;});}).catch(function(e){(fail||say)(e.message);});}
 
 document.addEventListener('click',function(e){
  var rb=e.target.closest('.role');if(rb){role=rb.dataset.r;setRole();return;}
- var b=e.target.closest('[data-a]');if(!b)return;
- var a=b.dataset.a,id=Number(b.dataset.id);
- if(a==='out')out();
- else if(a==='close')$('#modal').hidden=true;
- else if(a==='add'&&b.dataset.k==='users'&&can('users'))openAddUser();
- else if(a==='deact'||a==='act'){
-  var nextStatus=a==='deact'?'inactive':'active';
-  if(nextStatus==='inactive'&&id===me.account_id)return say('You cannot deactivate your own account.');
-  ask(nextStatus==='inactive'?'Deactivate this user in MySQL?':'Activate this user in MySQL?',async function(){
-   try{
-    await apiFetch('/users/'+id+'/status',{method:'PATCH',body:JSON.stringify({status:nextStatus})});
-    $('#modal').hidden=true;
-    await syncApiData();
-    say(nextStatus==='inactive'?'User deactivated':'User activated');
-   }catch(err){fe(err.message);}
-  },nextStatus==='inactive'?'Deactivate':'Activate');
- }
- else if(a==='del'&&b.dataset.k==='users'&&can('users')){
-  if(id===me.account_id)return say('You cannot delete your own account.');
-  ask('Permanently delete this user from MySQL?',async function(){
-   try{
-    await apiFetch('/users/'+id,{method:'DELETE'});
-    $('#modal').hidden=true;
-    await syncApiData();
-    say('User deleted from MySQL');
-   }catch(err){fe(err.message);}
-  },'Delete');
- }
+ var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,k=b.dataset.k,id=b.dataset.id;
+ if(a==='out'){api('POST','/api/logout').catch(function(){}).then(function(){out();});}
+ else if(a==='try'){location.hash='#users';}
+ else if(a==='close'){$('#modal').hidden=true;}
+ else if(a==='add'&&can(k))openForm(k);
+ else if(a==='edit'&&can(k))openForm(k,id);
+ else if(a==='del'&&can(k)){if(k==='users'&&id==me.id)return say('You can\u2019t deactivate your own account.');
+  ask(k==='users'?'Deactivate this account? Their records are kept.':'Delete this record?',function(){act('DELETE','/api/'+k+'/'+id,null,k==='users'?'Account deactivated':'Deleted');},k==='users'?'Deactivate':'Delete');}
+ else if(a==='st'){grab();(mk.v[id]||(mk.v[id]={})).status=b.dataset.s;render();}
+ else if(a==='allp'){grab();D.enroll.filter(function(e){return e.schedule==mk.s&&e.status==='enrolled';}).forEach(function(e){(mk.v[e.student]||(mk.v[e.student]={})).status='Present';});render();say('Everyone marked present. Adjust any exceptions, then save.');}
+ else if(a==='save'){if(!can('att'))return;grab();
+  var rows=Object.keys(mk.v).map(function(s){var v=mk.v[s];return{student:+s,status:v.status||'Present',time:v.time||'',remarks:v.remarks||''};});
+  act('POST','/api/attendance/bulk',{schedule:+mk.s,date:mk.d,rows:rows},'Attendance saved').then(function(){mk.v={};render();});}
+ else if(a==='closes'){if(!can('sessions'))return;act('POST','/api/sessions/close',{schedule:+mk.s,date:mk.d},'Session closed. Missing students marked absent.');}
+ else if(a==='gen'){if(!can('sessions'))return;var sc=D.schedules.filter(function(s){return me.role==='admin'||s.teacher===me.id;});
+  $('#modal').innerHTML='<form><h3>Generate sessions</h3><p class="sub" style="margin:0 0 16px">Creates one session a week on the class days and skips dates in the Academic Calendar.</p><div class="fld"><label class="lbl">Class</label><select class="ctl" id="gs">'+sc.map(function(s){return '<option value="'+s.id+'">'+esc(L.schedules(s))+'</option>';}).join('')+'</select></div><div class="fld"><label class="lbl">From</label><input class="ctl" id="ga" type="date" value="2026-10-05"></div><div class="fld"><label class="lbl">To</label><input class="ctl" id="gb" type="date" value="2026-12-18"></div><p class="err" id="fe" hidden></p><div class="mact"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn p" type="submit">Generate</button></div></form>';$('#modal').hidden=false;
+  ask.fn=function(){api('POST','/api/sessions/generate',{schedule:+$('#gs').value,from:$('#ga').value,to:$('#gb').value}).then(function(r){return boot().then(function(){$('#modal').hidden=true;render();say(r.created+' sessions created, '+r.skipped+' skipped (holiday or already exists).');});}).catch(function(x){fe(x.message);});};}
+ else if(a==='imp'&&me.role==='admin'){var us=k==='users';
+  $('#modal').innerHTML='<form><h3>Import '+(us?'users':'enrollments')+' from CSV</h3><p class="sub" style="margin:0 0 12px">'+(us?'One per line: name,username,password,role,course code. Passwords are temporary; each user must change theirs at first sign-in.':'One per line: student username,subject code,section.')+'</p><textarea class="ctl" id="csvin" placeholder="'+(us?'Jose Rizal,jrizal,Temp1234,student,BSIT':'jrizal,IT212,IT2R2')+'"></textarea><p class="err" id="fe" hidden style="margin-top:8px"></p><div class="mact"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn p" type="submit">Import</button></div></form>';$('#modal').hidden=false;
+  ask.fn=function(){api('POST','/api/import/'+k,{text:$('#csvin').value}).then(function(r){return boot().then(function(){render();if(r.bad.length){fe(r.ok+' imported. Not imported: '+r.bad.join(' \u00b7 '));}else $('#modal').hidden=true;say(r.ok+' imported');});}).catch(function(x){fe(x.message);});};}
+ else if(a==='csv'){var t='Student,Class,Present,Late,Excused,Absent,Rate\n'+summ().map(function(x){return [x.st,x.cl,x.P,x.L,x.E,x.A,x.r===null?'':x.r+'%'].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');ask.fn=null;
+  $('#modal').innerHTML='<form><h3>Export CSV</h3><p class="sub" style="margin:0 0 12px">Select all, copy, and paste into a .csv file.</p><textarea class="ctl" readonly>'+esc(t)+'</textarea><div class="mact"><button type="button" class="btn" data-a="close">Close</button></div></form>';$('#modal').hidden=false;}
+ else if(a==='req'&&me.role==='student'){var fl=$('#rf').files[0],rq={type:$('#rt').value,schedule:+$('#rc').value,date:$('#rd').value,note:$('#rn').value.trim(),file:fl?fl.name:''};
+  if(!rq.schedule||!rq.date||rq.note.length<5)return pm('rm','Choose a class and date, and give a reason of at least 5 characters.');
+  act('POST','/api/requests',rq,'Request sent to your teacher',function(m){pm('rm',m);});}
+ else if(a==='dec'){act('PUT','/api/requests/'+id,{status:b.dataset.s},'Decision saved');}
+ else if(a==='pf'){var n=$('#pn').value.trim(),un=$('#pu').value.trim();if(!n||!un)return pm('pfm','Name and username are required.');
+  api('PUT','/api/me',{name:n,username:un,currentPassword:$('#pcu').value}).then(boot).then(function(){who();$('#pcu').value='';pm('pfm','Profile updated.',1);say('Profile updated');}).catch(function(x){pm('pfm',x.message);});}
+ else if(a==='pw'){var c=$('#pc').value,nw=$('#pnw').value,cf=$('#pcf').value;if(nw!==cf)return pm('pwm','New passwords do not match.');
+  api('PUT','/api/me/password',{current:c,next:nw}).then(boot).then(function(){render();pm('pwm','Password changed.',1);say('Password changed');}).catch(function(x){pm('pwm',x.message);});}
+ else if(a==='up'){if(!me.consent&&!$('#pcn').checked)return pm('phm','Please accept the photo notice first.');$('#pfile').click();}
+ else if(a==='rmph'){api('DELETE','/api/me/photo').then(boot).then(function(){who();render();say('Photo removed');}).catch(function(x){say(x.message);});}
 });
-
-$('#modal').addEventListener('submit',async function(e){
- e.preventDefault();
- var f=e.target;
- if(f.dataset.mode==='confirm'){if(ask.fn)await ask.fn();return;}
- if(f.dataset.mode==='add-user'){
-  var payload={
-   name:f.elements.name.value.trim(),
-   username:f.elements.username.value.trim(),
-   password:f.elements.password.value,
-   role:f.elements.role.value,
-   course_id:f.elements.course.value?Number(f.elements.course.value):null,
-   status:f.elements.status.value
-  };
-  if(!payload.name||!payload.username||payload.password.length<8)return fe('Enter name, username, and a password of at least 8 characters.');
-  if(payload.role!=='admin'&&!payload.course_id)return fe('Choose a course for teachers and students.');
-  try{
-   await apiFetch('/users',{method:'POST',body:JSON.stringify(payload)});
-   $('#modal').hidden=true;
-   await syncApiData();
-   say('User created in MySQL');
-  }catch(err){fe(err.message);}
- }
+document.addEventListener('change',function(e){var t=e.target;
+ if(t.id==='pfile'){var f=t.files[0];if(!f)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type))return pm('phm','Please choose a JPG, PNG or WebP image.');
+  if(f.size>2*1024*1024)return pm('phm','That image is over 2 MB. Choose a smaller one.');
+  var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=c.height=256;var s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,256,256);
+   api('PUT','/api/me/photo',{image:c.toDataURL('image/jpeg',0.85),consent:true}).then(boot).then(function(){who();render();say('Photo updated');}).catch(function(x){pm('phm',x.message);});};im.onerror=function(){pm('phm','Could not read that image.');};im.src=r.result;};r.readAsDataURL(f);return;}
+ if(t.id==='rl'||t.id==='ra'){var rules={late:+$('#rl').value||15,absent:+$('#ra').value||30};api('PUT','/api/me/settings',rules).then(function(){me.rules=rules;say('Time rules updated');}).catch(function(x){say(x.message);});}
+ if(t.dataset&&t.dataset.ti){grab();var sc2=D.schedules.find(function(x){return x.id==mk.s;}),b2=sc2&&mins(sc2.time),p2=(t.value||'').split(':'),v2=mk.v[t.dataset.ti]||(mk.v[t.dataset.ti]={});v2.time=t.value;
+  if(b2&&p2.length===2){var dm=(+p2[0]*60+(+p2[1]))-b2[0],r2=me.rules||{late:15,absent:30};v2.status=dm<=r2.late?'Present':dm<=r2.absent?'Late':'Absent';}render();say('Marked '+(v2.status||'')+' from the time in');}
+ if(t.id==='ms'){mk.s=+t.value;mk.v={};render();}
+ if(t.id==='md'){mk.d=t.value;mk.v={};render();}
 });
-
-$('#modal').addEventListener('click',function(e){if(e.target.id==='modal')this.hidden=true;});
 document.addEventListener('input',function(e){if(e.target.id!=='q')return;var t=e.target.value.toLowerCase();document.querySelectorAll('tbody tr').forEach(function(r){r.hidden=r.textContent.toLowerCase().indexOf(t)<0;});});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')$('#modal').hidden=true;});
+$('#modal').addEventListener('submit',function(e){e.preventDefault();var f=e.target;
+ if(!f.dataset.k){if(ask.fn)ask.fn();return;}
+ var k=f.dataset.k,id=f.dataset.id,en=E[k];if(!can(k))return;var rec={},miss=false;
+ en.f.forEach(function(x){var el=f.elements[x[0]],v=el.value.trim(),t=x[2]||'text';if(!v&&!x[3]&&!(t==='password'&&id))miss=true;rec[x[0]]=(t==='number'||(typeof t==='string'&&t.charAt(0)==='>'))?Number(v):v;});
+ if(miss)return fe('Please fill in every required field.');
+ if(k==='users'){if(rec.role==='admin')rec.course=0;else if(!rec.course)return fe('Choose a course for teachers and students.');}
+ act(id?'PUT':'POST','/api/'+k+(id?'/'+id:''),rec,'Saved',fe);});
+$('#modal').addEventListener('click',function(e){if(e.target.id==='modal')this.hidden=true;});
 
-function who(){var i=me.name.split(' ').map(function(w){return w[0];}).slice(0,2).join('');['#uav','#tav'].forEach(function(s){$(s).textContent=i;});$('#un').textContent=me.name;$('#ur').textContent=me.role;}
-function out(m){if(authToken)apiFetch('/logout',{method:'POST'}).catch(function(){});saveSession(null,null);apiSummary=null;apiAudit=null;apiExcuses=null;apiUsers=null;me=null;$('#app').hidden=true;$('#login').hidden=false;location.hash='';var er=$('#le');if(m){er.textContent=m;er.hidden=false;}else er.hidden=true;}
+var idle;function bump(){clearTimeout(idle);if(me)idle=setTimeout(function(){out('You were signed out after 15 minutes of inactivity.');},9e5);}
+function out(m){me=null;clearTimeout(idle);$('#app').hidden=true;$('#login').hidden=false;location.hash='';var er=$('#le');if(m){er.textContent=m;er.hidden=false;}else er.hidden=true;}
+['click','keydown'].forEach(function(t){document.addEventListener(t,bump);});
 function setRole(){document.querySelectorAll('.role').forEach(function(b){b.setAttribute('aria-checked',b.dataset.r===role);});$('#le').hidden=true;}
-
-$('#lf').addEventListener('submit',async function(e){
- e.preventDefault();
- var u=$('#u').value.trim(),p=$('#p').value,er=$('#le');
+$('#lf').addEventListener('submit',function(e){e.preventDefault();var u=$('#u').value.trim(),p=$('#p').value,er=$('#le');
  if(!u||!p){er.textContent='Enter your username and password.';er.hidden=false;return;}
- try{
-  var auth=await apiFetch('/login',{method:'POST',body:JSON.stringify({username:u,password:p})});
-  if(auth.user&&auth.user.role!==role){er.textContent='This account is not registered as '+role+'.';er.hidden=false;return;}
-  saveSession(auth.token,auth.user);
-  me=Object.assign({name:auth.user.full_name,username:auth.user.username,role:auth.user.role},auth.user);
-  $('#login').hidden=true;$('#app').hidden=false;who();$('#p').value='';location.hash='#dash';render();
-  await syncApiData();
- }catch(err){er.textContent=err.message;er.hidden=false;}
-});
-
+ api('POST','/api/login',{username:u,password:p,role:role}).then(boot).then(function(){$('#p').value='';location.hash='#dash';enter();}).catch(function(x){er.textContent=x.message;er.hidden=false;});});
 setRole();
+boot().then(enter).catch(function(){});
 </script>
 </body>
 </html>
-```[cite: 1]
-
-### Quick Test
-1. Restart `app.py` in your `.venv` terminal with `DB_PASS` set to your MySQL password[cite: 1].
-2. Serve `web/` over HTTP (`python -m http.server 8080`) and sign in as `admin` / `admin123`[cite: 1].
-3. Open **Users** → click **+ Add** to create a test student/teacher → refresh the page → confirm the row stays in MySQL, then test **Deactivate** or **Delete** and check `audit_log`.
-
-If you want me to verify any edge case with your `user_account` or `student` columns, share the schema snippet and I'll adjust the SQL.

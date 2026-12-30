@@ -9,10 +9,10 @@
 -- 1. Database ---------------------------------------------------------
 SELECT VERSION();
 
-CREATE DATABASE IF NOT EXISTS checkin_trailblazers
+CREATE DATABASE IF NOT EXISTS go_trailblazers
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_0900_ai_ci;
-USE checkin_trailblazers;
+USE go_trailblazers;
 SELECT DATABASE();
 
 -- 2. Tables (dependency order) ----------------------------------------

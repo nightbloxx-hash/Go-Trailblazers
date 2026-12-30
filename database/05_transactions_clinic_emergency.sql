@@ -5,7 +5,7 @@
 -- Run on a disposable training database, never on production.
 -- Run order: 01 DDL -> 02 seed -> 03, 04, 05 queries -> 06 tests (meant to fail).
 -- =====================================================================
-USE checkin_trailblazers;
+USE go_trailblazers;
 -- Every transaction below ends with ROLLBACK so the baseline sample data (and the website's
 -- seed data) stay unchanged. Replace ROLLBACK with COMMIT only on a real system.
 
@@ -78,11 +78,11 @@ ROLLBACK;
 -- CREATE USER IF NOT EXISTS 'app_admin'@'%'   IDENTIFIED BY 'CHANGE_ME';
 -- CREATE USER IF NOT EXISTS 'app_teacher'@'%' IDENTIFIED BY 'CHANGE_ME';
 -- CREATE USER IF NOT EXISTS 'app_student'@'%' IDENTIFIED BY 'CHANGE_ME';
--- GRANT ALL PRIVILEGES ON checkin_trailblazers.* TO 'app_admin'@'%';
--- GRANT SELECT ON checkin_trailblazers.* TO 'app_teacher'@'%';
--- GRANT INSERT, UPDATE ON checkin_trailblazers.attendance TO 'app_teacher'@'%';
--- GRANT INSERT, UPDATE ON checkin_trailblazers.class_session TO 'app_teacher'@'%';
--- GRANT UPDATE ON checkin_trailblazers.excuse_request TO 'app_teacher'@'%';
--- GRANT SELECT ON checkin_trailblazers.v_attendance_summary TO 'app_student'@'%';
--- GRANT INSERT ON checkin_trailblazers.excuse_request TO 'app_student'@'%';   -- students may only send requests
+-- GRANT ALL PRIVILEGES ON go_trailblazers.* TO 'app_admin'@'%';
+-- GRANT SELECT ON go_trailblazers.* TO 'app_teacher'@'%';
+-- GRANT INSERT, UPDATE ON go_trailblazers.attendance TO 'app_teacher'@'%';
+-- GRANT INSERT, UPDATE ON go_trailblazers.class_session TO 'app_teacher'@'%';
+-- GRANT UPDATE ON go_trailblazers.excuse_request TO 'app_teacher'@'%';
+-- GRANT SELECT ON go_trailblazers.v_attendance_summary TO 'app_student'@'%';
+-- GRANT INSERT ON go_trailblazers.excuse_request TO 'app_student'@'%';   -- students may only send requests
 -- FLUSH PRIVILEGES;

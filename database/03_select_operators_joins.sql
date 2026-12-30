@@ -5,7 +5,7 @@
 -- Run on a disposable training database, never on production.
 -- Run order: 01 DDL -> 02 seed -> 03, 04, 05 queries -> 06 tests (meant to fail).
 -- =====================================================================
-USE checkin_trailblazers;
+USE go_trailblazers;
 
 -- 1. Aliases, DISTINCT, ORDER BY, LIMIT & OFFSET
 SELECT student_number AS `Student ID`, student_name AS `Full Name`, year_level AS `Year`

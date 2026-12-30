@@ -5,7 +5,7 @@
 -- Run on a disposable training database, never on production.
 -- Run order: 01 DDL -> 02 seed -> 03, 04, 05 queries -> 06 tests (meant to fail).
 -- =====================================================================
-USE checkin_trailblazers;
+USE go_trailblazers;
 
 -- 1. EXISTS subquery (students who were sent 'At the Clinic')
 SELECT s.student_id, s.student_name

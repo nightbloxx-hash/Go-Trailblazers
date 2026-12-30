@@ -1,40 +1,45 @@
 # Go-Trailblazers — Check In, Trailblazers!
 
-A student attendance management system for the *Fundamentals of Database Systems* course
-(IT2R2 – Group 2, instructor Cyfred Odarve). Teachers record attendance as Present, Late, Excused or
-Absent; admins manage everything; students view their own data and send excuse requests.
+A student attendance system for the *Fundamentals of Database Systems* course (IT2R2 – Group 2, instructor Cyfred Odarve).
+Teachers record attendance as Present, Late, Excused or Absent; admins manage everything; students view their own data and send
+excuse or dispute requests. The website talks to a Node.js server, which talks to MySQL.
+
+```
+web/index.html  →  server/server.js (Express API)  →  MySQL schema go_trailblazers
+ (browser)            sign-in, roles, course rules          tables, constraints, view
+```
 
 ## What is in this repository
 
 | Path | What it is |
 |---|---|
-| `database/01_checkin_trailblazers_ddl.sql` | The schema: accounts and roles, courses, classes, enrollment, sessions, attendance, requests |
-| `database/02_seed_data_and_inserts.sql` | Sample data (1 admin, 10 teachers, 11 students, 10 classes, 18 attendance records) |
-| `database/03_select_operators_joins.sql` | SELECT, operators, aggregates and joins |
-| `database/04_subqueries_sets_reports.sql` | Subqueries, set operators, report view, CTE + window function |
-| `database/05_transactions_clinic_emergency.sql` | Transactions (excuse approval, close session, emergency headcount), role grants |
-| `database/06_constraint_tests_and_alter.sql` | Constraint tests (meant to fail), ALTER practice, integrity checks |
-| `web/index.html` | The working website prototype (open it in a browser) with the same sample data |
-| `design/` | Static 1440px design mockups (login, dashboard, classes, settings) |
-| `SAMPLE-VALUES.xlsx` | The sample tables and the logical/physical design, generated from the same data |
-| `docs/` | The project proposal and `DATA_MODEL.md` (how the database and the website match) |
+| `server/server.js` | The backend: sign-in, role and course checks, all data endpoints |
+| `server/seed-passwords.js` | Sets the demo passwords once (bcrypt) |
+| `web/index.html` | The website (needs the server running) |
+| `web/demo.html` | The same website with everything in memory: open it in a browser, no server or database needed |
+| `database/01 … 06` | Schema, sample data, SELECT/JOIN/subquery practice, transactions, constraint tests |
+| `SAMPLE-VALUES.xlsx` | Sample tables and the logical/physical design, generated from the same data |
+| `design/` | Static 1440px design mockups |
+| `docs/` | The proposal and `DATA_MODEL.md` |
+| `package.json`, `.env.example`, `.gitignore` | Node setup (the real `.env` is never committed) |
 
-## Run the database
+## Set it up (about 10 minutes)
 
-Needs MySQL 8.0.31 or newer. On a practice database, run the scripts in order:
+You need **MySQL 8.0.31+** and **Node.js 18+**.
 
-```
-SOURCE database/01_checkin_trailblazers_ddl.sql;
-SOURCE database/02_seed_data_and_inserts.sql;
-SOURCE database/03_select_operators_joins.sql;
-SOURCE database/04_subqueries_sets_reports.sql;
-SOURCE database/05_transactions_clinic_emergency.sql;
-SOURCE database/06_constraint_tests_and_alter.sql;
-```
+1. **Create the database.** In MySQL Workbench (or the `mysql` command line) run, in order:
+   `database/01_checkin_trailblazers_ddl.sql`, then `database/02_seed_data_and_inserts.sql`.
+2. **Create a limited MySQL user for the app** (don't use `root`). Use your own password:
+   ```sql
+   CREATE USER 'gt_app'@'localhost' IDENTIFIED BY 'choose-a-strong-password';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON go_trailblazers.* TO 'gt_app'@'localhost';
+   ```
+3. **Install the server packages** in this folder: `npm install`
+4. **Create `.env`:** copy `.env.example` to `.env` and fill in `DB_USER`, `DB_PASSWORD` and a long random `SESSION_SECRET`.
+5. **Set the demo passwords:** `npm run seed:passwords`
+6. **Start it:** `npm start`, then open **http://localhost:3000**
 
-## Try the website
-
-Open `web/index.html`. Pick a role and sign in (demo accounts only, data resets on refresh):
+Demo accounts (after step 5):
 
 | Role | Username | Password |
 |---|---|---|
@@ -42,15 +47,39 @@ Open `web/index.html`. Pick a role and sign in (demo accounts only, data resets 
 | Teacher (Maria Santos, IT212) | `msantos` | `teacher123` |
 | Student (Niel Flores) | `nflores` | `student123` |
 
-Every other teacher uses `teacher123` and every other student uses `student123`
-(usernames are in `SAMPLE-VALUES.xlsx`, sheet USER_ACCOUNT).
+Every other teacher uses `teacher123` and every other student uses `student123`. Usernames are in `SAMPLE-VALUES.xlsx` (sheet USER_ACCOUNT).
+Change these before anyone else can reach the server.
 
-## Rules the system enforces
+## Rules the system enforces (all on the server)
 
-- Three roles with different screens. Only teachers (and admins) record attendance; students cannot check themselves in.
-- Every teacher and student belongs to a course. A class only has a teacher and students from its own course.
-- One attendance record per student per class meeting. Absent records have no time in.
-- Users are deactivated, never deleted, so attendance history is kept.
+- Three roles with different data. Only teachers (and admins) record attendance; students cannot check themselves in.
+- Every teacher and student belongs to a course. A class only has a teacher and students from its own course (also enforced by MySQL foreign keys).
+- Teachers only see and change their own classes; students only see their own classes and records.
+- One attendance record per student per class meeting; Absent has no time in; closed sessions are locked for teachers.
+- Passwords are bcrypt hashes. Admin-given passwords must be changed at first sign-in. Five wrong passwords lock the account.
+- Sessions end after 15 minutes idle. Users are deactivated, never deleted. Every change is written to `audit_log`.
+
+## What the server offers
+
+| Endpoint | Who |
+|---|---|
+| `POST /api/login`, `POST /api/logout` | everyone |
+| `GET /api/bootstrap` (the data the user may see) | signed in |
+| `/api/users`, `/api/courses`, `/api/subjects`, `/api/schedules`, `/api/enroll`, `/api/holidays` (create, update, delete) | admin |
+| `/api/sessions`, `/api/att` (create, update, delete) | admin, teacher (own classes) |
+| `POST /api/attendance/bulk`, `/api/sessions/close`, `/api/sessions/generate` | admin, teacher (own classes) |
+| `POST /api/import/users`, `/api/import/enroll` | admin |
+| `POST /api/requests` | student |
+| `PUT /api/requests/:id` | admin, teacher (own classes) |
+| `PUT /api/me`, `/api/me/password`, `/api/me/photo`, `/api/me/settings` | signed in |
+
+## Troubleshooting
+
+- **"Access denied for user"** — the `.env` user or password is wrong, or step 2 wasn't run.
+- **`ECONNREFUSED`** — MySQL isn't running, or `DB_HOST`/`DB_PORT` is wrong.
+- **"Unknown database"** — run script `01` first.
+- **Sign-in says incorrect password for a demo account** — run `npm run seed:passwords` (it needs script `02` loaded first).
+- **Blank page or API errors in the browser** — open the site through `http://localhost:3000`, not by double-clicking `web/index.html`.
 
 ## Team
 

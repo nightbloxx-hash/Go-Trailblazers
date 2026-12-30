@@ -5,9 +5,10 @@
 -- Run on a disposable training database, never on production.
 -- Run order: 01 DDL -> 02 seed -> 03, 04, 05 queries -> 06 tests (meant to fail).
 -- =====================================================================
-USE checkin_trailblazers;
+USE go_trailblazers;
 
--- Sample data. Demo passwords (admin123 / teacher123 / student123) are stored hashed.
+-- Sample data. Passwords are placeholders ('!...'): run  npm run seed:passwords  once after this script to set the
+-- demo passwords (admin123 / teacher123 / student123) as real bcrypt hashes.
 -- Every teacher and student has a course; classes only link people of the same course.
 
 -- 1. Courses (programs)
@@ -46,28 +47,28 @@ INSERT INTO subject (subject_id, subject_code, subject_title, subject_type, unit
 
 -- 4. Accounts (1 admin, 10 teachers, 11 students)
 INSERT INTO user_account (account_id, username, password_hash, role, status, must_change_password) VALUES
-(1, 'admin', '$6$u.sm4p3RbQns5wu5$QIeWU0OyKbY5pu.9lVq.p5H1GF37v8MNFqyi7p346TlN/qXHR7S88Lc3ArFa./2zaLTLz4pQ/IDMWh5eYD1xF0', 'admin', 'active', 0),
-(2, 'msantos', '$6$4GRqhoKOduu6ynH8$J1PGfiqcZ.cj882SCiP8OjYxNpI2cvOUUuLs1O5AcHbu4NJ.C.3cytlhEYpTYuPWTyE9aCabswaDf5IA3muZW.', 'teacher', 'active', 0),
-(3, 'jdelacruz', '$6$gCSiKA3CXOx/7Lhu$yfWGfj09Hh.mYdKzhBLsipshj6C7HOySz4ZnfKdoF9pDBOWRTAO1XpbDYDM7VZ47yIv4QKi26vy2Wrfk0hbYN0', 'teacher', 'active', 0),
-(4, 'areyes', '$6$gzat354mYorsk.ls$CENBLlKQp9Q96OmRFfMwlSObdTQ9ARqtbElQAxLETK5PloaPbKpFvsqIf3gPoGLV04mYCXn77I3gaZSigt2/U1', 'teacher', 'active', 0),
-(5, 'mvillanueva', '$6$H8o.2EFUo1dNED3l$wvBPUuWunO6vVh8skcQV9BKigg/17pZn8rtvhPuBsIJJ54qjfuUIp3nKptqP4JLJ7BIshFz.nKddBDVSkIc780', 'teacher', 'active', 0),
-(6, 'lgarcia', '$6$b8Mrd42QibvzjMHI$8rk2YBLExxJ7N6ihQDGnbl1NCtPrC6/IOMjUnEmJOhJUmxXpyKaHh7TJSTJ98DzGDePCv/EANT/v0zp1xpw37/', 'teacher', 'active', 0),
-(7, 'cmendoza', '$6$0aVwj9Ed/9lTLlT0$/WioDus68o0grp7M3uxRrbUBFXSljsGbue314MsKWqmxOt1RTBcSl7irClTypeR9JhNfE9aU0q7aI5Eo6JtnR.', 'teacher', 'active', 0),
-(8, 'gramos', '$6$yJ/alt4npesOYFjr$uNclMn5o4Gmo7ktC3k1Jl9IHo47rSbDxnXtbb4BSuKOv6nAj0G87wFw3pPVZAIiIwr7hVim./DSG/APqz6W0M/', 'teacher', 'active', 0),
-(9, 'plim', '$6$H6dJUQgPrp6aQOzL$h18Ba2zEpsJjXDtY015H454TDKiwiESqoeRCv11CM7Vpp27UfbC5Y6qLEOCS/n1HZajOBxJrKY4Ty5mpQ8nIE1', 'teacher', 'active', 0),
-(10, 'nsandoval', '$6$ed4NlGSQVbNq.VgF$0AZxBiZACkGOx/YdiVxVjOhca9ycRUF5pgfVdycfJOWXGBRUsI.XwvFUsNbcrqTsjPhTmnVaMcVv4g8MOqiId.', 'teacher', 'active', 0),
-(11, 'ktan', '$6$eJiweU/NyoeIhToA$XBA0gkMFR.5yCDwwvIZOHxebcdBeSPqN0lj/lwf8Ia3wmJjQdtAELn5VPIMVhtElw3R7HlQbYHaomXaPaXXMp1', 'teacher', 'active', 0),
-(12, 'nflores', '$6$wey1ns6BZ67WraHk$Zooa7jbAjR3QAsbYgpBxZDkGOgsYC1r0wZIcsm1J//D6YHTeYTpDRbK9TFuZa2T/zPXVGeZoesTVWUp5kIwwi1', 'student', 'active', 0),
-(13, 'kalberca', '$6$BMLbBf.vHpWkZ271$A5P.3l18MHXqGyv5vSPLg2594JcTYaFmTQXGCLYeMerr.MLFJ9yc0jO.uf/6PbmdUXgoHOITvQPtKnjohi2/f0', 'student', 'active', 0),
-(14, 'pgarcia', '$6$kfR6JhF7eSDe3BsI$FcxnEPISNMXMIr7H6Daa828FYtar.MkXRr5zNSMIBCZ6v0nKKTCy8HeVHjQpSNqRgsZT.kVsZ8II0R7R8L2f5/', 'student', 'active', 0),
-(15, 'vplantas', '$6$nDBw.4BTdGJ7RIdM$NswpBY9P8XJL3mqeUp3DCGAN5wpG2JrRofaY6d3lz.WkuvkwLjCFLOeMpQ25b.YwWOWraAzqN0yysEZlJPJPT/', 'student', 'active', 0),
-(16, 'rsabunod', '$6$/MFpHUpSrDWFhV4V$Xd1cOYL.baAfINm8FYCFs47bd.TsBJ3y.aUaXT05fbjhiil6eyqZG.6zHknMn.axiNjQDUXXUIVIv1sg/kGNw.', 'student', 'active', 0),
-(17, 'dpadilla', '$6$vQdKev7/B61BHyeV$n3MEsLu4N2nZPFURmKS00EM5ck75krW4WaJxI86oeg4KKSx1.XDsWiYLE3GhKfRzRIfd2gB.Yhd1DagAgOetz1', 'student', 'active', 0),
-(18, 'jgarcia', '$6$uV7KMrj0FVe0N/Y9$n7iIL9CGlAazXxNJcPJ49962Zf0RemwQhUSlaORhHAF/72QpEwrkt964CuomHT6OpJFD429dGRI1GxHY4Vzib/', 'student', 'active', 0),
-(19, 'dramos', '$6$SB9doFZMnO7wiUj6$pUQLotbjT.u/n5LoycZ8MZgfrwwuUKc4GAR8Rfv1Gjd4koXE6N1Zg8MB.1Dk7ClME6kqSUjYa8B6nBJtk5Ig./', 'student', 'active', 0),
-(20, 'ganderson', '$6$Vun8V2xeATKkL3e6$Ihjs.RSFzipZdU4ufF4XCsf4t22Z4CgR2dA4hW1eeUmtaI0KHuQQXLO8I/m6B5P8cazRS2IDQ7zrKSGXi51rO1', 'student', 'active', 0),
-(21, 'arichards', '$6$Iz5ueYQfadFLBfPh$k.dED3TKRJbHhupWAFA18N987vvKjP10nlu6eYZm0GTtnorbuxKna/dOcU0QQtPVFP80PYIAIMotLVG3bFeZJ/', 'student', 'active', 0),
-(22, 'cmorales', '$6$e70rf0G9IL4UoghK$B/KjSdH3rIocASnmTsW5wtCuii0vuNvl.xWlCVLdGDMnxZ.ihd4TR28LqGMkbhXEztK8htRkq1C4x/eoUm2rm.', 'student', 'active', 0);
+(1, 'admin', '!run-npm-run-seed-passwords', 'admin', 'active', 0),
+(2, 'msantos', '!run-npm-run-seed-passwords', 'teacher', 'active', 0),
+(3, 'jdelacruz', '!run-npm-run-seed-passwords', 'teacher', 'active', 0),
+(4, 'areyes', '!run-npm-run-seed-passwords', 'teacher', 'active', 0),
+(5, 'mvillanueva', '!run-npm-run-seed-passwords', 'teacher', 'active', 0),
+(6, 'lgarcia', '!run-npm-run-seed-passwords', 'teacher', 'active', 0),
+(7, 'cmendoza', '!run-npm-run-seed-passwords', 'teacher', 'active', 0),
+(8, 'gramos', '!run-npm-run-seed-passwords', 'teacher', 'active', 0),
+(9, 'plim', '!run-npm-run-seed-passwords', 'teacher', 'active', 0),
+(10, 'nsandoval', '!run-npm-run-seed-passwords', 'teacher', 'active', 0),
+(11, 'ktan', '!run-npm-run-seed-passwords', 'teacher', 'active', 0),
+(12, 'nflores', '!run-npm-run-seed-passwords', 'student', 'active', 0),
+(13, 'kalberca', '!run-npm-run-seed-passwords', 'student', 'active', 0),
+(14, 'pgarcia', '!run-npm-run-seed-passwords', 'student', 'active', 0),
+(15, 'vplantas', '!run-npm-run-seed-passwords', 'student', 'active', 0),
+(16, 'rsabunod', '!run-npm-run-seed-passwords', 'student', 'active', 0),
+(17, 'dpadilla', '!run-npm-run-seed-passwords', 'student', 'active', 0),
+(18, 'jgarcia', '!run-npm-run-seed-passwords', 'student', 'active', 0),
+(19, 'dramos', '!run-npm-run-seed-passwords', 'student', 'active', 0),
+(20, 'ganderson', '!run-npm-run-seed-passwords', 'student', 'active', 0),
+(21, 'arichards', '!run-npm-run-seed-passwords', 'student', 'active', 0),
+(22, 'cmorales', '!run-npm-run-seed-passwords', 'student', 'active', 0);
 
 -- 5. Admin
 INSERT INTO admin (admin_id, account_id, admin_name) VALUES
